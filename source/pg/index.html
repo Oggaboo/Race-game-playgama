@@ -1,0 +1,25 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<script src="playgama-bridge.js"></script>
+<meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Neon Wraith</title></head>
+<body style="margin:0;background:#040614;color:white">
+<script>
+(async()=>{
+ await bridge.initialize()
+ const language=bridge.platform.language
+ document.documentElement.lang=['en'].includes(language)?language:'en'
+ bridge.setGameLoadingProgress(5)
+ const [value,markup]=await Promise.all([bridge.storage.get(['wraithbest','jade3','solar3']).catch(()=>[0]),fetch('./menu.html').then(r=>r.text())])
+ window.extraBest=value.slice(1);window.savedBest=Number(value[0])||0
+ bridge.setGameLoadingProgress(25)
+ const assets=['hero','sky','rear','facade','jade','dale','fir'].map(async name=>{let img=new Image();img.src=name+'.webp';await img.decode()})
+ await Promise.all(assets)
+ bridge.setGameLoadingProgress(80)
+ document.body.insertAdjacentHTML('afterbegin',markup)
+ const game=document.createElement('script')
+ game.src='./game.js'
+ await new Promise((resolve,reject)=>{game.onload=resolve;game.onerror=reject;document.body.append(game)})
+ await document.fonts.ready
+ bridge.setGameLoadingProgress(100)
+ requestAnimationFrame(()=>requestAnimationFrame(()=>bridge.platform.sendMessage('game_ready')))
+})().catch(err=>{console.error(err);document.body.innerHTML='<button onclick="location.reload()">Reload Neon Wraith</button>'})
+</script></body></html>

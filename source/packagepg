@@ -1,0 +1,11 @@
+set -e
+cp fir.webp jade.webp dale.webp sky.webp hero.webp rear.webp facade.webp pg/
+cp node_modules/@fontsource/orbitron/files/orbitron-latin-900-normal.woff2 pg/orbit.woff2
+cp node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2 pg/raj.woff2
+cp node_modules/@fontsource/orbitron/LICENSE pg/orbitron.txt
+cp node_modules/@fontsource/rajdhani/LICENSE pg/rajdhani.txt
+cp node_modules/three/LICENSE pg/three.txt
+node_modules/.bin/esbuild game.js --bundle --minify --define:PLAYGAMA=true --outfile=pg/game.js
+sed -i 's/FIRDATA/fir.webp/g;s/JADEDATA/jade.webp/g;s/VALEDATA/dale.webp/g;s/SKYDATA/sky.webp/g;s/TOWERDATA/facade.webp/g;s/REARDATA/rear.webp/g' pg/game.js
+sed -n '/^<style>/,/<script>GAME_CODE/p' page |sed 's|data:image/webp;base64,HERO|hero.webp|g;s|data:font/woff2;base64,RAJD|raj.woff2|;s|data:font/woff2;base64,ORBIT|orbit.woff2|;s|<body>||;/GAME_CODE/d' > pg/menu.html
+cd pg;zip -q ../../output/Neon-Wraith-Playgama.zip *
