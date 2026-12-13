@@ -214,7 +214,10 @@ function launch(i,champ){course=chosen=i;tour=champ;points=Array(6).fill(0);hist
 function result(pb){
 let order=[0,1,2,3,4,5].sort((a,b)=>{let A=cars[a],B=cars[b];return (A.finish||Infinity)-(B.finish||Infinity)||B.s-A.s})
 rank=order.indexOf(0)+1
-let data='<p>'+titles[course]+'　<b>'+fmt(elapsed)+'</b> '+(pb?' • PB':'')+'</p><p>'+kills+' KOs　 '+hits+' RINGS　 '+slides+' DRIFTS</p><p>'+perfect+' PERFECT LANDINGS</p>'
+let data='<p>'+titles[course]+'　<b>'+fmt(elapsed)+'</b> '+(pb?' • PB':'')+'</p><p>'+kills+' KOs　 '+hits+' RINGS　 '+slides+' DRIFTS</p><p>'+perfect+' PERFECT LANDINGS　 '+nearMisses+' NEAR MISSES</p>'
+const other=order[rank===1?1:0],opponent=cars[other]
+const margin=opponent.finish?Math.abs(elapsed-opponent.finish).toFixed(3)+' S':Math.max(1,Math.round(3*L-opponent.s))+' M'
+data+='<p><b>'+margin+'</b> '+(rank===1?'AHEAD OF ':'BEHIND ')+drivers[other]+'</p>'
 if(!tour){panel(rank===1?'Victory':'Finish • P'+rank,data,['Race again',start],['Circuits',choose],['Main menu',home]);return}
 order.forEach((id,k)=>points[id]+=[10,7,5,3,2,1][k])
 history.push(rank)
@@ -324,10 +327,13 @@ piece.rotation.set(w*t*9,u*t*18,z*t*10);piece.scale.set(size*a,size*a,.84*a*m);p
 f.bits.instanceMatrix.needsUpdate=true}}
 function hurt(amount,sign){
 if(ghost>0||lock>0)return
+if(shieldReady){
+ shieldReady=false;ghost=.85;tell('SHIELD BLOCK',.8);playSample('land');return
+}
 shake=.24;hull=Math.max(0,hull-amount);lastHit=elapsed
 spin=sign*.55;knock=sign*10
 if(!hull){
-bang(dist,x,alt,true);lock=1.12;ghost=3.3;v*=.4;turbo=0;charge=.55;drift=0;jump=null;alt=vy=pitch=0;landingTap=false;tell('REBOOTING',1.1)
+bang(dist,x,alt,true);lock=1.12;ghost=3.3;v*=.4;overdrive=turbo=0;charge=.55;drift=0;jump=null;alt=vy=pitch=0;landingTap=false;tell('REBOOTING',1.1)
 }else bang(dist+1,x,alt,false)}
 function contact(b,gap){
 if(ghost>0||b.cool>0||b.wreck>0||Math.abs(gap)>4.14||Math.abs(b.x-x)>2.16||Math.abs(alt-b.height)>1.18)return
@@ -335,16 +341,16 @@ let sign=x>b.x?1:-1,closing=(v-b.v)*Math.sign(gap),side=Math.max(0,-sign*sideSpe
 let power=Math.max(0,closing)+side*.85
 b.cool=.7;b.shove=-sign*(7+side*.65);b.spin=-sign*.82
 if(boost&&gap>-.4&&v>42||power>26&&gap>0||drifting&&side>7.8){
-b.wreck=1.45;b.cool=3.15;b.v*=.38;b.take=null;b.height=b.pitch=0;kills++
+b.surge=b.burst=0;b.wreck=1.45;b.cool=3.15;b.v*=.38;b.take=null;b.height=b.pitch=0;kills++
 bang(b.s,b.x,alt,true);shake=.155;charge=clamp(charge+.3,0,1);tell('K.O.  +30% NITRO',.84);v*=.96;return}
 if(gap>0&&v>b.v){b.v+=Math.min(6,closing*.27);v=Math.max(12,v-closing*.71)}
 if(gap<0&&closing>0){v+=Math.min(4,closing*.24);b.v=Math.max(14,b.v-closing*.68)}
 hurt(Math.min(46,11+power*1.35),sign)
-if(!lock)tell('IMPACT',.35)}
+if(!lock&&!ghost)tell('IMPACT',.35)}
 function updateDamage(dt){
 shake=Math.max(0,shake-dt);wallCool=Math.max(0,wallCool-dt);ghost=Math.max(0,ghost-dt)
 knock*=Math.exp(-6*dt);spin*=Math.exp(-4.3*dt)
-if(lock>0){lock=Math.max(0,lock-dt);x*=Math.exp(-3*dt);if(!lock){hull=100;v=36;tell('SHIELD ONLINE',.9)}}
+if(lock>0){lock=Math.max(0,lock-dt);x*=Math.exp(-3*dt);if(!lock){hull=100;v=36;landingChain=0;tell('BACK ONLINE',.9)}}
 else if(elapsed-lastHit>5)hull=Math.min(100,hull+dt*4)}
 function city(){
 let dome=new T.SphereGeometry(300,80,32)
@@ -500,7 +506,7 @@ function panel(title,body,...actions){
 clear();$('overlay').hidden=false;$('box').innerHTML='<h2>'+title+'</h2>'+body
 actions.forEach(([s,f],i)=>{let b=document.createElement('button');b.textContent=s.toUpperCase();b.onclick=f;if(!i)b.className='primary';$('box').append(b)})}
 function home(){state='home';$('pbLabel').textContent=titles[course].toUpperCase()+' PB';best();$('pick').hidden=true;$('overlay').hidden=$('hud').hidden=true;$('home').hidden=false;if(renderer)renderer.domElement.hidden=true}
-function help(back){panel('Controls','<p><b>TAKEDOWN</b>　Boost into rivals to wreck them and regain 30% nitro. Avoid walls. Hull repairs after five clean seconds.</p><p><b>CUP</b>　Earn 10, 7, 5, 3, 2 or 1 point per race. Final race order breaks ties.</p><p><b>STEER</b>　◀ ▶ / A D / left stick. Auto-gas is on. Hold W, ↑ or RT for extra throttle.</p><p><b>DRIFT</b>　Steer and brake into bends for 0.4 s, then release for a boost. Brake with S, ↓, Shift or LT.</p><p><b>JUMP</b>　Line up with gold ramps above 85 km/h. Steer through the ring to earn nitro and a speed burst. Tap nitro when prompted just before landing for a second boost.</p><p><b>NITRO</b>　⚡ / Space / gamepad A. Draft behind rivals to recharge.</p><p><b>CAMERA</b>　Camera / C / Y　 <b>PAUSE</b>　Ⅱ / P / Start</p>',['Back',back])}
+function help(back){panel('Controls','<p><b>TAKEDOWN</b>　Boost into rivals to wreck them and regain 30% nitro. Avoid walls. Hull repairs after five clean seconds.</p><p><b>NEAR MISS</b>　Pass within about a metre of a rival without touching to trigger 1.65 s of overdrive and regain 20% nitro. Rivals can do it too.</p><p><b>SHIELD</b>　Two perfect landings in a row protect your hull from the next hit. Impacts can still slow you down.</p><p><b>CUP</b>　Earn 10, 7, 5, 3, 2 or 1 point per race. Final race order breaks ties.</p><p><b>STEER</b>　◀ ▶ / A D / left stick. Auto-gas is on. Hold W, ↑ or RT for extra throttle.</p><p><b>DRIFT</b>　Steer and brake into bends for 0.4 s, then release for a boost. Brake with S, ↓, Shift or LT.</p><p><b>JUMP</b>　Line up with gold ramps above 85 km/h. Steer through the ring to earn nitro and a speed burst. Tap nitro when prompted just before landing for a second boost.</p><p><b>NITRO</b>　⚡ / Space / gamepad A. Draft behind rivals to recharge.</p><p><b>CAMERA</b>　Camera / C / Y　 <b>PAUSE</b>　Ⅱ / P / Start</p>',['Back',back])}
 function pause(){if(state!=='race'&&state!=='paused')return;state='paused';syncSound();panel('Race paused','',['Resume',resume],['Controls',()=>help(pause)],['Sound '+(muted?'off':'on'),()=>{$('sound').click();pause()}],['Restart',start],['Main menu',home])}
 function resume(){if(platformPause||adOpen)return;unlock();stamp=frames=0;last=performance.now();state='race';syncSound(true);$('overlay').hidden=true}
 function tell(s,t=1){notice=s;until=elapsed+t}
@@ -619,8 +625,8 @@ for(let f of jet){f.visible=!!boost;f.scale.y=1.2+.55*Math.sin(elapsed*53);f.pos
 }
 let landingTap=false,wasNitro=false,perfect=0,pad={},lastPad={},jump=null,caught=null,alt=0,vy=0,pitch=0,drift=0,slip=0,turbo=0,hits=0,jumps=0,slides=0,sideSpeed=0,landing=0,drifting=false
 function resetRun(){
-perfect=0;landingTap=wasNitro=false;jump=caught=null;alt=vy=pitch=drift=slip=turbo=hits=jumps=slides=sideSpeed=landing=0;drifting=exhausted=false
-for(let c of cars){c.height=c.vy=c.pitch=0;c.take=null}}
+shieldReady=false;landingChain=nearMisses=overdrive=perfect=0;landingTap=wasNitro=false;jump=caught=null;alt=vy=pitch=drift=slip=turbo=hits=jumps=slides=sideSpeed=landing=0;drifting=exhausted=false
+for(let c of cars){c.height=c.vy=c.pitch=0;c.take=null;c.fire=true;c.fuel=1;c.burst=c.surge=c.nextPass=c.from=0;c.tight=false;c.clean=true}}
 function readPad(){
 let gp
 try{gp=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.mapping==='standard')}catch{}
@@ -665,7 +671,103 @@ landingTap=false;jumps++;vy=10+.074*v;v=Math.max(49,v);playSample('jump')
 vy-=26*dt;alt+=vy*dt;pitch+=(clamp(vy*.017,-.18,.26)-pitch)*dt*7
 if(u>=54&&delta(prev,jump.s)<54&&Math.hypot(x-jump.x,alt+.57-7.3)<2.78){
 caught=jump;hits++;turbo=1.5;charge=Math.min(1,charge+.42);playSample('ring');tell('RING BOOST',.48)}
-if(alt<=0){alt=vy=0;landing=.24;pitch=0;if(landingTap){perfect++;turbo=Math.min(2.4,turbo+1.18);tell('PERFECT LANDING',1.06);playSample('ring')}else{if(caught!==jump)tell('LANDED',.42);playSample('land')}jump=null;landingTap=false}
+if(alt<=0){alt=vy=0;landing=.24;pitch=0;if(landingTap){
+ perfect++;turbo=Math.min(2.4,turbo+1.18)
+ if(!shieldReady&&++landingChain===2){
+  shieldReady=true;landingChain=0;tell('SHIELD READY',1.06)
+ }else tell('PERFECT LANDING',1.06)
+ playSample('ring')
+}else{landingChain=0;if(caught!==jump)tell('LANDED',.42);playSample('land')}jump=null;landingTap=false}
+}
+const SPORT_SKILL=[0,.08,.36,.65,.94,1]
+// Rivals spend a finite nitro tank. Traffic, rings and clean passes refill it.
+// A trailing driver gets faster recharge, never a position adjustment.
+function rival(b,i,dt){
+ if(b.finish)return
+ b.cool=Math.max(0,b.cool-dt);b.shove*=Math.exp(-4*dt);b.spin*=Math.exp(-3.4*dt)
+ if(b.wreck>0){
+  b.wreck=Math.max(0,b.wreck-dt)
+  if(!b.wreck){b.x=clamp(b.x,-5,5);b.v=36;b.fuel=1}
+  return
+ }
+ const r=seek(b.s),gapR=here(r.s-b.s),behind=dist-b.s
+ const skill=expert?.69+i*.062:SPORT_SKILL[i]
+ const corner=Math.abs(curve(b.s+22))
+ const attempt=gapR<136&&(ramps.indexOf(r)*7+i*3+Math.floor(b.s/L)*3+course)%10<3+skill*7
+ let line=attempt?r.x:(i%2?-3:3)+Math.sin(b.s/47+i)*2.4
+ let draft=false,nearest=32
+ // Commit to the open side of a slower car before getting to its bumper.
+ for(let j=0;j<6;j++){
+  const o=cars[j]
+  if(o===b||o.finish||o.wreck||(!j&&(ghost||lock)))continue
+  const gap=j?o.s-b.s:behind,ox=j?o.x:x
+  if(gap< -5||gap>nearest||Math.abs(b.height-(j?o.height:alt))>1.2)continue
+  if(gap>4&&gap<26&&Math.abs(ox-b.x)<2)draft=true
+  if(gap>5&&b.v<(j?o.v:v)-2)continue
+  if(Math.abs(ox-line)<2.5||Math.abs(ox-b.x)<2.45){
+   const side=Math.abs(ox)>4?-Math.sign(ox):b.x>=ox?1:-1
+   line=ox+side*2.85;nearest=gap
+  }
+ }
+ if(!b.take)b.x=clamp(b.x+(clamp((line-b.x)*4,-7-skill*4,7+skill*4)+b.shove)*dt,-7.56,7.56)
+ b.burst=Math.max(0,b.burst-dt);b.surge=Math.max(0,b.surge-dt)
+ const chase=clamp(behind/100,0,1),lead=clamp((-behind-14)/110,0,1)
+ if(b.fuel<=0)b.fire=false
+ if(b.fuel>.24&&(corner<.01||behind>18||b.s>3*L-220))b.fire=true
+ const firing=b.fire&&b.burst<=0&&b.surge<=0
+ b.fuel=clamp(b.fuel+dt*(firing?-.32:.047+(draft?.2:0)+chase*.23),0,1)
+ const fast=firing||b.burst>0||b.surge>0
+ // Top contenders ease off with a clear lead. Jade's tighter turns need extra braking.
+ const pace=fast?88:61+skill*7
+ const target=b.surge>0?96:pace-Math.min(14,corner*760)*(fast?.24:1)*(1.3-skill)
+  -(1-skill)*(expert?7:14)-(expert?12:17)*lead
+  -(1-chase)*((expert?.45:1.6)+(course===1?2.5:0)) + chase*(expert?3:2)
+ b.v+=clamp(target-b.v,-13*dt,dt*(fast?(elapsed<4?19:25):16))
+ for(let j=1;j<6;j++){
+  const o=cars[j]
+  if(o!==b&&!o.finish&&!o.wreck&&o.s>b.s&&o.s-b.s<6&&Math.abs(o.x-b.x)<2.2&&Math.abs(b.height-o.height)<1.25){
+   b.v=Math.min(b.v,o.v)
+   if(!b.take)b.x=clamp(b.x+(b.x>o.x?1:-1)*dt*6,-7.54,7.54)
+  }
+ }
+ if(!b.take&&gapR<=b.v*dt&&Math.abs(b.x-r.x)<2.69&&b.v>23)b.take=r
+ const old=b.s
+ b.s+=b.v*dt
+ if(b.s>=L*3)b.finish=elapsed-dt*(b.s-L*3)/(b.s-old)
+ if(b.take){
+  const t=delta(b.s,b.take.s)
+  if(t<22){b.height=3*(t/22)**2;b.pitch=t*.011;b.vy=10+b.v*.074}
+  else{
+   b.vy-=26*dt;b.height+=b.vy*dt;b.pitch=b.vy*.014
+   if(t>=54&&delta(old,b.take.s)<54&&Math.hypot(b.x-b.take.x,b.height-6.73)<2.78){
+    b.burst=1.5;b.fuel=Math.min(1,b.fuel+.42)
+   }
+   if(b.height<=0){
+    if((i+ramps.indexOf(b.take)*3+Math.floor(b.s/L))%5<skill*(expert?5:3))b.burst+=1.18
+    b.take=null;b.height=b.pitch=0
+   }
+  }
+ }
+}
+let nearMisses=0,overdrive=0,shieldReady=false,landingChain=0
+function cleanPass(b){
+ const gap=b.s-dist
+ if(b.wreck||b.cool||ghost||lock||b.finish||elapsed<b.nextPass){b.from=0;return}
+ if(Math.abs(gap)>4.2){
+  const side=Math.sign(gap)
+  if(b.from===-side&&b.tight&&b.clean){
+   b.nextPass=elapsed+5
+   if(side<0){
+    nearMisses++;overdrive=1.65;charge=Math.min(1,charge+.2)
+    tell('NEAR MISS  +20%',.9);playSample('ring')
+   }else{b.surge=1.65;b.fuel=Math.min(1,b.fuel+.2)}
+  }
+  b.from=side;b.tight=false;b.clean=true
+ }else{
+  const lateral=Math.abs(b.x-x)
+  if(lateral<=2.16||Math.abs(b.height-alt)>1.18)b.clean=false
+  if(Math.abs(gap)<1.5&&lateral<3.55)b.tight=true
+ }
 }
 function tick(dt){
 if(platformPause||adOpen)return
@@ -677,29 +779,14 @@ let a=+(!!(touch.right||keys.ArrowRight||keys.KeyD))-+(!!(touch.left||keys.Arrow
 steer+=(a-steer)*dt*10
 let bend=curve(dist+7),draft=false
 for(let i=1;i<6;i++){
-let b=cars[i],corner=Math.abs(curve(b.s+22)),chase=clamp((dist-b.s)*.084,-4,expert?10:7)
-let attack=corner<.009&&((b.s+57*i+course*80)%408<(expert?173:115)||b.take)
-let target=50.5+i*1.84+(expert?6.7:0)+chase+(attack?12:0)-Math.min(17,corner*790)+Math.sin(elapsed*.7+i)*3
-b.cool=Math.max(0,b.cool-dt);b.shove*=Math.exp(-4*dt);b.spin*=Math.exp(-3.4*dt)
-if(b.finish)continue
-if(b.wreck>0){b.wreck=Math.max(0,b.wreck-dt);if(!b.wreck){b.x=clamp(b.x,-5,5);b.v=36}continue}
-let r=seek(b.s),gapR=here(r.s-b.s),line=(i%2?-3:3)+Math.sin(b.s/47+i)*2.4
-if(gapR<95&&(i+ramps.indexOf(r)+Math.floor(b.s/L))%3===0)line=r.x
-if(gapR>95&&dist>b.s&&dist-b.s<24&&Math.abs(x-line)<2.6)line=x<0?4:-4
-b.v+=clamp(target-b.v,-21*dt,dt*(attack?24:13+i));if(!b.take)b.x=clamp(b.x+(clamp((line-b.x)*3,-5,5)+b.shove)*dt,-7.56,7.56)
-for(let o of cars)if(o!==cars[0]&&!o.finish&&!o.wreck&&o.s>b.s&&o.s-b.s<9&&Math.abs(o.x-b.x)<2.2&&Math.abs(b.height-o.height)<1.25){
-b.v=Math.min(b.v,o.v);if(!b.take)b.x=clamp(b.x+(b.x>o.x?1:-1)*dt*6,-7.54,7.54)}
-if(gapR<=b.v*dt&&Math.abs(b.x-r.x)<2.69)b.take=r
-b.s+=b.v*dt;if(b.s>=L*3)b.finish=elapsed
-if(b.take){
-let t=delta(b.s,b.take.s)
-if(t<22){b.height=3*(t/22)**2;b.pitch=t*.011;b.vy=10+b.v*.074}
-else{b.vy-=26*dt;b.height+=b.vy*dt;b.pitch=b.vy*.014;if(b.height<=0){b.take=null;b.height=b.pitch=0}}}
-let gap=b.s>=3*L?999:delta(b.s,dist)
+let b=cars[i]
+rival(b,i,dt)
+if(b.finish||b.wreck)continue
+let gap=delta(b.s,dist)
 if(gap>4&&gap<26&&Math.abs(b.x-x)<2&&!jump)draft=true
 contact(b,gap)}
 if(lock>0){boost=false;v*=Math.exp(-2*dt);sideSpeed=0;return}
-landing=Math.max(0,landing-dt);turbo=Math.max(0,turbo-dt)
+overdrive=Math.max(0,overdrive-dt);landing=Math.max(0,landing-dt);turbo=Math.max(0,turbo-dt)
 drifting=!!(brake&&!jump&&v>29&&Math.abs(a)>.25&&Math.abs(bend)>.002)
 if(drifting)drift+=dt
 else if(drift){if(drift>.37&&Math.abs(x)<7.7&&!jump){slides++;turbo=Math.max(turbo,Math.min(1.25,drift*1.32));tell('DRIFT BOOST',.85);playSample('ring')}drift=0}
@@ -708,25 +795,25 @@ if(charge<=0)exhausted=true;if(charge>.2)exhausted=false
 let nitroDown=!!(touch.nitro||keys.Space||pad.go)
 if(nitroDown&&!wasNitro&&canLand())landingTap=true
 wasNitro=nitroDown
-let firing=!exhausted&&!brake&&(touch.nitro||keys.Space||pad.go)&&charge>0&&turbo<=0
-boost=!!firing||turbo>0
+let firing=!exhausted&&!brake&&(touch.nitro||keys.Space||pad.go)&&charge>0&&turbo<=0&&!overdrive
+boost=!!firing||turbo>0||overdrive>0
 charge=clamp(charge+dt*(firing?-.32:drifting?.27:draft?.245:.047),0,1)
 let gas=keys.KeyW||keys.ArrowUp||pad.gas
 let accel=drifting?-5:brake&&!jump?-37:boost?25:v>(gas?66:61)?-13:(gas?17:14)*(1-v/(gas?71:66))
-v=clamp(v+accel*dt,0,boost?88:Math.max(v,gas?66:61))
+v=clamp(v+accel*dt,0,overdrive?96:boost?88:Math.max(v,gas?66:61))
 sideSpeed+=((steer*Math.min(jump?7:drifting?8:12,v*.35)-bend*v*v*(jump?.016:drifting?.075:.123))-sideSpeed)*dt*(drifting?5:12)
 x+=(sideSpeed+knock)*dt
 if(Math.abs(x)>7.76){
 let sign=-Math.sign(x);x=clamp(x,-7.76,7.76)
 if(wallCool===0&&v>35&&Math.abs(sideSpeed)>2.2&&!jump){wallCool=.63;hurt(Math.min(51,Math.abs(sideSpeed)*1.8+v*.25),sign);sideSpeed=sign*8;v*=.78;if(!lock&&!ghost)tell('BARRIER',.42)}
 else sideSpeed=0
-drift=turbo=0;if(v>28)v=Math.max(28,v-dt*68)}
+overdrive=drift=turbo=0;if(v>28)v=Math.max(28,v-dt*68)}
 let old=dist
-dist+=v*dt/(1-clamp(x*bend,-.11,.11));flight(dt,old);rank=1;for(let i=1;i<6;i++)if(cars[i].s>dist)rank++
+dist+=v*dt/(1-clamp(x*bend,-.11,.11));flight(dt,old);rank=1;for(let i=1;i<6;i++){cleanPass(cars[i]);if(cars[i].s>dist)rank++}
 if(draft&&!boost&&elapsed>1&&elapsed>until)tell('SLIPSTREAM',.15)
 if(dist>=lap*L){
 if(lap<3){lap++;tell(lap===3?'FINAL LAP':'LAP 2',1.7);playSample('lap')}
-else{state='done';syncSound();cars[0].s=dist;cars[0].finish=elapsed;let pb=!record||elapsed<record;if(pb){record=records[course]=elapsed;best();if(PLAYGAMA)bridge.storage.set([keysBest[course]],[String(record)]).catch(()=>{});else try{localStorage.setItem(keysBest[course],String(record))}catch{}}
+else{state='done';syncSound();cars[0].s=dist;cars[0].finish=elapsed-dt*(dist-L*3)/(dist-old);elapsed=cars[0].finish;let pb=!record||elapsed<record;if(pb){record=records[course]=elapsed;best();if(PLAYGAMA)bridge.storage.set([keysBest[course]],[String(record)]).catch(()=>{});else try{localStorage.setItem(keysBest[course],String(record))}catch{}}
 if(PLAYGAMA)bridge.advertisement.showInterstitial();playSample('finish');result(pb)}}}
 const uiText={}
 function show(id,value){if(uiText[id]!==value){$(id).textContent=value;uiText[id]=value}}
@@ -747,7 +834,10 @@ cam.position.copy(at(dist,x,h)).addScaledVector(d,[-6.86-(jump?.08*alt:0),.38,2.
 cam.lookAt(at(dist+22,x+steer*.54,mode?h-.9+pitch*3-alt*.31:-1.09+alt*.61+pitch*3))
 cam.rotateZ(-steer*.022-Math.min(.035,Math.max(-.035,curve(dist)*v*.042)));cam.fov+=( (cam.aspect<1?78:60)+(boost?7:0)-cam.fov)*.18;cam.updateProjectionMatrix()
 if(shake>0){cam.rotateZ(shake*.12*Math.sin(elapsed*90));cam.position.y+=shake*.4*Math.sin(elapsed*118)}
-$('flash').style.opacity=shake*3;$('health').style.width=hull+'%';show('status',(lock?'REBOOT':ghost?'PROTECTED':'HULL '+Math.ceil(hull)+'%')+'　'+kills+' KO')
+$('flash').style.opacity=shake*3;$('health').style.width=hull+'%';const hud=$('hud')
+if(hud.classList.contains('armored')!==shieldReady)hud.classList.toggle('armored',shieldReady)
+if(hud.classList.contains('surge')!==!!overdrive)hud.classList.toggle('surge',!!overdrive)
+show('status',(lock?'REBOOT':ghost?'PROTECTED':shieldReady?'SHIELD':'HULL '+Math.ceil(hull)+'%')+'　'+kills+' KO')
 animateWorld();animateRibbons();drawEffects();pipeline();drawMap()
 show('pos',(rank||6)+'/6');show('lap',lap+'/3');show('time',fmt(Math.max(0,elapsed)).slice(0,-1));show('speed',Math.round(v*3.6));$('fill').style.width=charge*100+'%'
 show('msg',elapsed<0?Math.ceil(-elapsed):elapsed<.8?'GO!':elapsed<until?notice:drifting?'DRIFT '+Math.floor(100*Math.min(1,drift/.37))+'%':'')
@@ -781,10 +871,10 @@ function animateRibbons(){
 for(let {k,g} of trails){
 g.visible=!mode&&!lock&&(boost||drifting)
 if(!g.visible)continue
-g.material.uniforms.slide.value=drifting?1:0
+g.material.uniforms.slide.value=drifting||overdrive?1:0
 let pos=g.geometry.attributes.position,uv=g.geometry.attributes.uv
 for(let j=0;j<19;j++){
-let f=j/18,back=2.1+f*(drifting?3.7:5.4)
+let f=j/18,back=2.1+f*(drifting?3.7:overdrive?8:5.4)
 let p=at(dist-back,x+k*.73+back*(slip*.23+steer*.08)-sideSpeed*.034*f,Math.max(.18,alt+.63-back*pitch),ribbonPoint)
 for(let t=0;t<2;t++)pos.setXYZ(2*j+t,p.x,p.y+(t-.5)*(.23+.58*f),p.z)
 }

@@ -1,6 +1,14 @@
-# Neon Wraith 3.2 · Takedown
+# Neon Wraith 3.3 · Takedown
 
 A three-circuit WebGL racing game for mobile and desktop. Each race is three laps against five AI drivers. The Takedown Cup combines all three races.
+
+## Changes in 3.3
+
+Sport and Expert rivals line up for ramps, take rings, earn landing boosts, draft and pick passing lanes. Expert gives all five rivals competitive pace. Sport has a wider spread. Catch-up is bounded. Trailing rivals recharge faster and get a small speed allowance, while leaders ease off as the gap grows. No car skips forward.
+
+* **Near miss** — Clear a rival closely without contact to trigger 1.65 seconds of overdrive and recover 20% nitro. The speed readout turns pink. A rival can earn the same reward by passing you. Each pairing has a five-second cooldown.
+* **Shield** — Tap nitro in the landing window twice on consecutive jumps. The cyan shield blocks hull damage once. A collision can still cost speed.
+* **Finish** — The game uses the time each car crossed the line within the last physics step. Results show your margin against the winner or runner-up.
 
 ## Changes in 3.2
 

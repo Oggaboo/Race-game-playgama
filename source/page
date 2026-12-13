@@ -76,6 +76,7 @@ body:not(.touch) #fuel{width:clamp(142px,14vw,254px)}
 .table{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0;font-size:15px}
 #shield{height:5px;margin-top:6px;background:#593047}#health{height:100%;background:#ffab53}
 #status{color:#ffca98;display:block;font:700 11px r;margin-top:4px;letter-spacing:.12em}
+#hud.armored #health{background:#5bffff}#hud.armored #status{color:#5bffff}#hud.surge #speed{color:#ff63d6;text-shadow:0 0 12px #ff0098}
 #flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 40%,#ff3c00aa);opacity:0}
 @media(max-aspect-ratio:1/1){#courses{flex-direction:column;gap:1.5vh}#pick .course{flex:auto;height:20vh;background-position:50% 43%;padding:.8em}#pick .bottom p{display:none}#pick .primary{font-size:.88em}#pick{gap:2vh}#status{font-size:10px}}
 @media(max-height:500px){#pick .bottom p{display:none}#pick .course{padding:.7em}#pick{gap:2vh}#pick small{font-size:10px}}
