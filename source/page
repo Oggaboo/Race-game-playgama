@@ -84,6 +84,90 @@ body:not(.touch) #fuel{width:clamp(142px,14vw,254px)}
 @media(max-width:370px){#home footer:after{display:none}#pick .bottom button{font-size:11px}#pick .course{height:19vh}}
 @media(max-height:450px){#radar{top:70%}body.touch #meter{bottom:1vh}#pick .course{height:49vh}}
 @media(max-height:500px) and (min-aspect-ratio:1/1){body.touch #meter{display:grid;grid-template-columns:auto 100px;gap:0 12px;text-align:left;align-items:center;bottom:2vh}body.touch #speed{grid-column:1;grid-row:1/3;font-size:1.65em}body.touch #meter small{grid-column:1;grid-row:3;font-size:.7em}body.touch #fuel,body.touch #shield,body.touch #status{grid-column:2;width:100px;margin:1.5px 0}body.touch #fuel{grid-row:1}body.touch #shield{grid-row:2}body.touch #status{grid-row:3}}
+/* Instrument glass and starting lights */
+#hud{--glass:linear-gradient(110deg,#04071aeb,#141335b8 65%,#07052094);--cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:linear-gradient(#02031a99,transparent 21%,transparent 78%,#02031465)}
+#hud.pov #desk{display:none}
+#hud header>div:first-child{background:var(--glass);gap:0;align-items:stretch;clip-path:var(--cut);border-bottom:1px solid #88eaff73}
+#hud header>div:first-child>div{padding:.48em .98em .38em;border:0}
+#hud header>div:first-child>div:first-child{background:linear-gradient(110deg,#ff0877,#aa0062);padding-right:1.44em;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+#hud header>div:first-child>div:first-child small{color:white}
+#hud header>div:first-child>div:last-child{border-left:1px solid #b8faff3d}
+#hud header small{letter-spacing:.27em}
+#hud header strong{letter-spacing:-.04em}
+#hud header button,#drive button{position:relative;clip-path:var(--cut);background:var(--glass);border-radius:0;border:0;box-shadow:inset 0 2px #9fcbebaa,inset 0 -2px #87dbffb0}
+#drive button{background:linear-gradient(135deg,#1015307d,#08051bb5);color:#e5ffff;box-shadow:inset 0 1px #97faffbb,inset 0 -3px var(--c),inset 0 -12px 24px #0099ff40}
+#drive button svg{filter:drop-shadow(0 0 5px #4eeaff)}
+#drive #nitro{color:#fff;background:linear-gradient(-25deg,#9e0059cc,#270928b0);box-shadow:inset 0 1px #ff8ed6,inset 0 -3px var(--p),inset 0 -12px 24px #ff008840}
+#drive #nitro svg{filter:drop-shadow(0 0 6px #ff36aa);fill:var(--p);width:3.1em;height:3.1em}
+#drive #brake{color:#ffafbe;box-shadow:inset 0 -3px #ff566d,inset 0 1px #ff566d}
+#drive button.on,#drive #nitro.on,#drive #brake.on,#hud header button:hover{background:#007c98d9;box-shadow:inset 0 0 20px #98faff}
+#meter{padding:.63em 1.1em .6em;background:var(--glass);clip-path:var(--cut);border-right:3px solid var(--c);text-align:center}
+#meter #speed{letter-spacing:-.055em;padding-right:.09em}
+#meter #fuel{background:#4070877a}
+#hud.thrust #fill{background:linear-gradient(90deg,#29dbff,#fafbff)}
+#hud.thrust #speed{color:var(--c)}
+#hud.surge #speed{color:#ff63d6}
+#hud.thrust #meter{border-color:var(--p)}
+#status{letter-spacing:.065em}
+#hint span{display:inline-block;background:linear-gradient(110deg,#1a0d18ef,#361221c9);clip-path:var(--cut);border:0;border-left:3px solid #ffb640;border-right:3px solid #ffb640}
+#msg:not(:empty){width:max-content;max-width:96vw;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0d0925ce 22%,#0d0925ce 78%,transparent);font-size:clamp(16px,2.45vw,46px);padding:.22em 1.5em;letter-spacing:-.02em;text-shadow:2px 2px #aa005f,0 0 12px #ff0080}
+#msg:not(:empty):after{content:"";display:block;height:2px;background:linear-gradient(90deg,transparent,var(--p),white,var(--p),transparent);margin-top:.19em}
+#launch{--lit:#ff278e;--glint:#ff9fdb;position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-size:min(27vh,40vw)}
+#dial{width:1em;height:1em;margin:auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#0b0926ea 12%,#0b0827d9 57%,#0509212b 61%,transparent 64%);position:relative}
+#dial:before,#dial:after{content:"";position:absolute;inset:0;border-radius:50%}
+#dial:before{background:repeating-conic-gradient(var(--glint) 0deg 1deg,transparent 1deg 5deg);mask:radial-gradient(transparent 63%,black 64%)}
+#dial:after{background:conic-gradient(from 14deg,var(--lit) 0deg 55deg,transparent 55deg 70deg,white 70deg 78deg,transparent 78deg 95deg,var(--lit) 95deg 152deg,transparent 152deg 180deg,var(--lit) 180deg 235deg,transparent 235deg 250deg,white 250deg 258deg,transparent 258deg 275deg,var(--lit) 275deg 332deg,transparent 332deg);inset:6%;mask:radial-gradient(transparent 63%,black 64%);animation:turn 6s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#digits{font:.47em/.9 o;letter-spacing:-.06em;padding:0 .095em .12em 0;transform:skewX(-10deg);text-shadow:.035em .04em var(--lit),-.025em -.012em #33eaff,0 0 .32em var(--lit)}
+#lamps{position:absolute;top:74%;display:flex;gap:.023em;transform:skewX(-17deg)}
+#lamps i{margin:0;width:.107em;height:.033em;background:#534568}
+#lamps i:first-child,#launch:not([data-step="3"]) i:nth-child(2),#launch:is([data-step="1"],[data-step=GO]) i{background:var(--lit);box-shadow:0 0 .065em var(--lit)}
+#launch[data-step="1"]{--lit:#ffab24;--glint:#ffecc4}
+#launch[data-step=GO]{--lit:#00dfff;--glint:#d4ffff}
+#launch[data-step=GO] #digits{font-size:.36em}
+#zone{font:italic clamp(10px,1.4vw,22px) o;display:block;letter-spacing:.13em;white-space:nowrap;padding:.26em .94em;background:#090720ec;color:#fff;clip-path:var(--cut);border-bottom:2px solid var(--lit)}
+#home main:before{content:"NIGHT CIRCUIT    /    S+ CLASS";display:block;font:700 clamp(11px,1.02vw,18px) r;color:var(--c);margin-bottom:1.25em;letter-spacing:.27em}
+#home .logo{color:#fff}
+#home .primary,#pick .primary,article .primary{background:linear-gradient(104deg,#ff378d,#ff16be);box-shadow:inset 4px 0 #ff94d4}
+#home .primary:hover,#pick .primary:hover,article .primary:hover{background:var(--c)}
+#pick .course{clip-path:polygon(0 0,100% 0,100% 91%,90% 100%,0 100%);border-radius:0;border-bottom:3px solid var(--c)}
+#pick .course:focus,#pick .course:hover{box-shadow:inset 0 0 0 3px var(--c),inset 0 -30px 50px #00ceff61}
+article{background:linear-gradient(135deg,#101632f7,#0a081cf2);border-bottom:2px solid var(--c);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+article h2{border-left:.16em solid var(--p);padding-left:.45em}
+@media(max-height:550px),(max-width:730px){
+ #hud header>div:first-child>div{padding:.32em .65em}
+ #hud header>div:first-child>div:first-child{padding-right:1.15em}
+ #hud header strong{font-size:1.25em}
+ #hud header small{font-size:.75em}
+ #meter{padding:.3em .7em}
+ #launch{top:37%}
+}
+@media(min-aspect-ratio:1/1) and (max-height:550px){
+ #hint{top:17%}
+ #map{top:21%}
+ body.touch #meter{bottom:max(2vh,env(safe-area-inset-bottom))}
+}
+@media(max-aspect-ratio:1/1){
+ #launch{top:39%}
+ #home main:before{display:none}
+ #meter,body:not(.touch) #meter{top:11%;bottom:auto;right:auto;left:50%;transform:translateX(-50%);padding:.25em .5em;text-align:center}
+ #meter #speed,body:not(.touch) #speed{font-size:1.87em;display:inline}
+ #meter #fuel{width:96px}
+ #hint{top:24%}
+ #map{top:12%}
+}
+@media(max-width:370px){#hud header .row{gap:.15em}#hud header>div:first-child>div{padding:.24em .45em}#hud header strong{font-size:1.06em}#hud header>div:first-child>div:first-child{padding-right:1em}}
+@media(max-aspect-ratio:1/1) and (max-height:710px){
+ #meter,body:not(.touch) #meter{top:12%}
+ #hint{top:28%}
+ #launch{top:42%}
+}
+@media(max-width:620px) and (min-aspect-ratio:1/1){
+ body.touch #meter{grid-template-columns:auto 76px;gap:0 6px}
+ body.touch #meter #fuel,body.touch #meter #shield,body.touch #meter #status{width:76px;font-size:9px}
+ #drive button{min-width:47px;width:10vw;height:54px}
+}
+@media(max-height:440px) and (min-aspect-ratio:1/1){#home main:before{display:none}}
 </style>
 <body>
 <section id=home>
@@ -94,7 +178,8 @@ body:not(.touch) #fuel{width:clamp(142px,14vw,254px)}
 <footer><div class=row><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2H15M12 2V6M12 14L15 10M19 7L21 5"/></svg><span id=pbLabel>SHINJUKU LOOP PB</span> <b id=best></b></div><div class=bars></div></footer></section>
 <section hidden id=pick><div class=top><h2>Choose a circuit</h2><button id=back>‹ BACK</button></div><div id=courses></div><div class=bottom><button id=difficulty>AI　/　SPORT</button><p>Pick one race or compete across all three circuits.</p><button class=primary id=cup>TAKEDOWN CUP　›</button></div></section>
 <section hidden id=hud><div id=radar></div><div id=flash></div><header><div class=row><div><small>POS</small><strong id=pos></strong></div><div><small>LAP</small><strong id=lap></strong></div><div><small>TIME</small><strong id=time></strong></div></div><div class=row><button id=view aria-label="Switch camera"></button><button id=pause aria-label="Pause"></button></div></header>
-<small id=fps style="position:absolute;right:3vw;top:max(65px,12vh);font-size:10px"></small><canvas id=map width=280 height=360></canvas><div id=hint></div><div id=desk><span><kbd>A D</kbd> STEER</span><span><kbd>W</kbd> GAS</span><span><kbd>S</kbd> DRIFT</span><span><kbd>SPACE</kbd> NITRO</span><span><kbd>C</kbd> VIEW</span></div><div id=msg></div><div id=meter><strong id=speed></strong><small>KM/H</small><div id=fuel><div id=fill></div></div><div id=shield><div id=health></div></div><span id=status></span></div>
+<small id=fps style="position:absolute;right:3vw;top:max(65px,12vh);font-size:10px"></small><canvas id=map width=280 height=360></canvas><div id=hint></div><div id=desk><span><kbd>A D</kbd> STEER</span><span><kbd>W</kbd> GAS</span><span><kbd>S</kbd> DRIFT</span><span><kbd>SPACE</kbd> NITRO</span><span><kbd>C</kbd> VIEW</span></div><div id=launch hidden><div id=dial><div id=digits></div><div id=lamps><i></i><i></i><i></i></div></div><span id=zone></span></div>
+<div id=msg></div><div id=meter><strong id=speed></strong><small>KM/H</small><div id=fuel><div id=fill></div></div><div id=shield><div id=health></div></div><span id=status></span></div>
 <div id=drive><div class=row><button id=left aria-label=Left></button><button id=right aria-label=Right></button></div><div class=row><button id=brake>BRAKE</button><button id=nitro aria-label=Nitro></button></div></div></section>
 <section hidden id=overlay><article id=box></article></section>
 <script>GAME_CODE</script></body></html>

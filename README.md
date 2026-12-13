@@ -1,6 +1,16 @@
-# Neon Wraith 3.3 · Takedown
+# Neon Wraith 3.4 · Takedown
 
 A three-circuit WebGL racing game for mobile and desktop. Each race is three laps against five AI drivers. The Takedown Cup combines all three races.
+
+## Changes in 3.4
+
+[Starting grid](media/screenshots/shinjuku.jpg) · [Cockpit](media/screenshots/jade.jpg) · [Ramp](media/screenshots/jump.jpg) · [Near miss](media/screenshots/solar.jpg) · [Solar Vale](media/screenshots/valley.jpg)
+
+The race opens with a circuit name, a rotating countdown and three starting lights. Use C, the camera button or gamepad Y to switch to the cockpit. The steering yoke, armored gloves and paddles move together. The cyan strip tracks speed and the pink strip shows remaining nitro.
+
+Boost adds directional streaks and luminous exhaust. Wrecks send a shockwave across the road. The three circuits have sector gantries, with suspended cables and neon pylons in Shinjuku, lantern strings in Jade Dynasty and solar arrays in Solar Vale. The race rules and AI tuning are unchanged.
+
+Local Chromium tests covered the countdown, all nine Cup laps, gameplay captures on all circuits and mobile viewport layouts. The first jump, ring and explosion created no additional GPU buffers or shader programs in the instrumented test. Physical iPhone performance still needs a device test.
 
 ## Changes in 3.3
 
