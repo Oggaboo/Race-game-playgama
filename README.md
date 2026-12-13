@@ -1,14 +1,16 @@
-# Neon Wraith 3.0 · Takedown
+# Neon Wraith 3.1 · Takedown
 
 A three-circuit WebGL racing game for mobile and desktop. Each race is three laps against five AI drivers. The Takedown Cup combines all three races.
 
 ## Playgama handoff
 
-Claude can follow [UPLOAD.md](UPLOAD.md) using the Playgama MCP connection. The ready-to-upload build is [Neon-Wraith-Playgama.zip](Neon-Wraith-Playgama.zip). Verify it with `sha256sum -c SHA256SUMS` after cloning. The separate Claude ZIP is a portable backup containing the source, instructions and game archive.
+Claude can follow [UPLOAD.md](UPLOAD.md) using the Playgama MCP connection. The ready-to-upload build is [Neon-Wraith-Playgama.zip](Neon-Wraith-Playgama.zip). Verify it with `sha256sum -c SHA256SUMS` after cloning. The [player story](STORY.txt), [covers](media/covers) and [gameplay screenshots](media/screenshots) accompany the build. The separate Claude ZIP is a portable backup containing the source, instructions and game archive.
 
 ## Play locally
 
-Run `python3 -m http.server 3000` in this directory and open http://localhost:3000 in a WebGL 2 browser. The standalone build is index.html. Choose Race, then select a circuit or the Cup.
+Run `python3 -m http.server 3000` in this directory and open http://localhost:3000 in a WebGL 2 browser. The standalone build is index.html. Choose Race, then select a circuit or the Cup. Press **P** to pause or resume. Append `?fps=1` to the game URL for the frame counter on supported hosts.
+
+The Playgama build reads `bridge.device.type` for touch controls. The standalone version uses browser input detection. [Music and sound credits](source/audio/CREDITS.txt) include license and source information.
 
 ## Edit and rebuild
 

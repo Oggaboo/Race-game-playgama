@@ -1,0 +1,26 @@
+Neon Wraith audio credits
+CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+Pyro by James Gargette (cinameng)
+https://opengameart.org/content/pyro
+Loudness normalized and re-encoded to stereo MP3.
+
+Sci-Fi Sounds by Kenney (Kenney.nl)
+https://opengameart.org/content/sci-fi-sounds
+engine: spaceEngineLow_002
+boost: thrusterFire_004
+wreck: explosionCrunch_003
+hit: impactMetal_001
+jump: forceField_002
+land: doorClose_001
+
+Interface Sounds by Kenney (Kenney.nl)
+https://opengameart.org/content/interface-sounds
+ui: click_002
+ready: select_005
+go: confirmation_002
+ring: confirmation_004
+lap: maximize_007
+finish: confirmation_001
+
+Kenney effects converted from OGG to mono MP3.

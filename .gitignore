@@ -2,3 +2,8 @@ node_modules/
 output/
 .DS_Store
 .env*
+source/bundle.js
+source/pg/*
+!source/pg/index.html
+!source/pg/playgama-bridge.js
+!source/pg/playgama-bridge-config.json

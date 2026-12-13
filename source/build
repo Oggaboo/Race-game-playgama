@@ -4,5 +4,6 @@ node - <<'JS'
 let fs=require('fs'),t=fs.readFileSync('page','utf8')
 for(let [key,f] of Object.entries({HERO:"hero.webp",ORBIT:"node_modules/@fontsource/orbitron/files/orbitron-latin-900-normal.woff2",RAJD:"node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2"}))t=t.replaceAll(key,fs.readFileSync(f,'base64'))
 let bundle=fs.readFileSync("bundle.js","utf8");for(let [key,f] of Object.entries({FIRDATA:"fir",JADEDATA:"jade",VALEDATA:"dale",SKYDATA:"sky",TOWERDATA:"facade",REARDATA:"rear"}))bundle=bundle.replace(key,"data:image/webp;base64,"+fs.readFileSync(f+".webp","base64"))
+bundle=bundle.replace(/audio\/[a-z]+\.mp3/g,file=>'data:audio/mpeg;base64,'+fs.readFileSync(file,'base64'))
 fs.writeFileSync('../output/index.html',t.replace('GAME_CODE',()=>bundle))
 JS
