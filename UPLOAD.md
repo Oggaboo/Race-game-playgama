@@ -1,10 +1,10 @@
-# Neon Wraith 3.1 · Playgama draft update
+# Neon Wraith 3.2 · Playgama draft update
 
 Use the connected Playgama MCP to update the existing unpublished Neon Wraith draft. Leave final moderation submission to the developer in the Playgama console. Keep the current distribution settings. Do not create a duplicate, overwrite a live game, publish for qualification, or start a campaign.
 
 1. Use `list_applications` and `get_application` to find the existing draft and read its archive, story and media. If there is no unique matching draft, ask the developer which application to use.
 2. Review `get_game_checklist`. Use the game archive **Neon-Wraith-Playgama.zip** in this directory. The larger Claude ZIP is a portable backup. Verify file sizes and SHA-256 against the values below. Skip an already confirmed identical build.
-3. Call `start_archive_upload` with the application ID, name `neon-wraith-3.1.0` and the exact archive size. PUT the ZIP bytes to the returned URL with the supplied headers, then call `confirm_archive_upload`. Keep signed URLs private. Poll `get_archive_status` until unpacking and checks finish.
+3. Call `start_archive_upload` with the application ID, name `neon-wraith-3.2.0` and the exact archive size. PUT the ZIP bytes to the returned URL with the supplied headers, then call `confirm_archive_upload`. Keep signed URLs private. Poll `get_archive_status` until unpacking and checks finish.
 4. If the story is blank, set `story` through `update_application_form` to the trimmed contents of [STORY.txt](STORY.txt). Preserve existing listing fields. The story is plain English, ready to paste.
 5. For each empty cover slot use `start_cover_upload` with its matching filename stem, format `jpeg` and exact byte size. PUT each JPEG with the returned headers and call `confirm_cover_upload`. The files in [media/covers](media/covers) are square (800 × 800), portrait (1080 × 1920), and landscape (1920 × 1080).
 6. Add the JPEGs from [media/screenshots](media/screenshots) as screenshots. Use `start_media_upload` with kind `screenshot`, format `jpeg` and exact byte size, then PUT and `confirm_media_upload` for each file. Skip duplicates. These are gameplay captures, separate from the illustrated covers.
@@ -12,7 +12,7 @@ Use the connected Playgama MCP to update the existing unpublished Neon Wraith dr
 
 ## Build verification
 
-Archive size is 7205107 bytes. SHA-256 is 37285c1ff034b49552388b3aaf1237873533cc02bcc46252033ab7b7682c53c8.
+Archive size is 8350123 bytes. SHA-256 is 1561d463773b54cd2df1c1bc6998d8f8cf7e5f289b1a145fd0939ac40c675c07.
 
 ## Listing
 
@@ -27,6 +27,8 @@ Archive size is 7205107 bytes. SHA-256 is 37285c1ff034b49552388b3aaf1237873533cc
 **Support** English, single player, desktop and mobile, landscape and portrait, touch, keyboard and standard gamepad input. Personal best through Bridge storage. Interstitial request at race end. No payments, multiplayer or online leaderboards.
 
 ## Test notes
+
+Compare the first ramp, ring boost and takedown with later repeats on the same device. Check Shinjuku music, engine volume, pause and resume, then confirm the music changes when entering Jade Dynasty in the Cup.
 
 The build uses MP3 music and effects, including menu clicks. Press P to pause or resume. Escape belongs to the browser. Bridge device type controls whether the steering, brake and nitro buttons appear. Use desktop, tablet and mobile profiles in QA. Check the physical iPhone 15 separately.
 

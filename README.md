@@ -1,6 +1,12 @@
-# Neon Wraith 3.1 · Takedown
+# Neon Wraith 3.2 · Takedown
 
 A three-circuit WebGL racing game for mobile and desktop. Each race is three laps against five AI drivers. The Takedown Cup combines all three races.
+
+## Changes in 3.2
+
+The game prepares ramp, boost and crash effects before the countdown and batches wheel rendering. Takedowns now run at normal speed. The graphics settings and effect counts are unchanged. Short effects play from decoded MP3 samples. Shinjuku Loop uses Slacumen with quieter effects and a lower engine pitch. Jade Dynasty and Solar Vale retain Pyro.
+
+A local Chromium comparison with 3.1 showed no new GPU buffers or shader programs on the first ring boost or explosion. Five fixed test frames matched pixel for pixel. Device frame rates still need checking in the Playgama player.
 
 ## Playgama handoff
 

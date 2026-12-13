@@ -24,3 +24,7 @@ lap: maximize_007
 finish: confirmation_001
 
 Kenney effects converted from OGG to mono MP3.
+
+Slacumen by James Gargette (cinameng), CC0 1.0 Universal
+https://opengameart.org/content/slacumen
+Shinjuku Loop music. Gently band-limited, loudness normalized and re-encoded as MP3.
